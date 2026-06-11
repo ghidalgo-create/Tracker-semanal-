@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker Campañas POP — 04/06</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#f0f0f0;padding:24px 20px 48px}
+h1{text-align:center;font-size:22px;font-weight:800;color:#333;margin-bottom:6px;letter-spacing:-.3px}
+.subtitle{text-align:center;font-size:12px;color:#888;margin-bottom:28px;font-weight:600}
+.campaign-block{margin-bottom:30px}
+.campaign-title{font-size:14px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;padding-left:4px}
+.tab-row{display:flex;gap:6px;margin-bottom:0}
+.tab-btn{padding:7px 18px;border-radius:12px 12px 0 0;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;transition:background .18s,color .18s}
+.cards-wrap{border-radius:0 18px 18px 18px;padding:18px 18px 16px;display:none}
+.cards-wrap.active{display:block}
+.cards-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.pop-card{border-radius:18px;padding:14px 14px 12px;min-width:155px;max-width:200px;flex:1 1 155px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.card-title{font-size:11.5px;font-weight:800;text-align:center;color:rgba(255,255,255,.97);text-transform:uppercase;letter-spacing:.4px;line-height:1.3}
+.donut-wrap{position:relative;width:100px;height:100px;flex-shrink:0}
+.donut-wrap canvas{display:block}
+.donut-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:900;color:white;pointer-events:none;white-space:nowrap}
+.card-legend{display:flex;gap:10px;font-size:10px;font-weight:700;color:rgba(255,255,255,.9)}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+.legend-item{display:flex;align-items:center}
+.materials-list{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:100%}
+.mat-chip{font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.22);color:rgba(255,255,255,.95);text-transform:uppercase;letter-spacing:.2px}
+.dates-card{border-radius:18px;padding:14px 14px 12px;width:145px;flex:0 0 145px;display:flex;flex-direction:column;gap:10px}
+.dates-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;text-align:center}
+.date-item{border-radius:10px;padding:8px 10px}
+.date-label{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;opacity:.7}
+.date-value{font-size:13px;font-weight:900;margin-top:2px}
+</style>
+</head>
+<body>
+<h1>📋 Tracker de Campañas POP</h1>
+<div class="subtitle">Actualización 04 / 06 / 2026</div>
+
+<script>
+const RAW={"VELO MCLAREN":[{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":1,"pos_visit":1,"pos_done":1,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":13,"pos_visit":13,"pos_done":13,"initial_date":"25/05/2026","deadline":"05/06/2026","new_deadline":null},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":58,"pos_visit":52,"pos_done":52,"initial_date":"01/06/2026","deadline":"18/06/2026","new_deadline":null},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":13,"pos_visit":10,"pos_done":10,"initial_date":"04/06/2026","deadline":"21/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":60,"pos_visit":27,"pos_done":27,"initial_date":"08/06/2026","deadline":"25/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":13,"pos_visit":0,"pos_done":0,"initial_date":"11/06/2026","deadline":"28/06/2026","new_deadline":null},{"material":"MAMPARAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":5,"pos_visit":5,"pos_done":5,"initial_date":"01/06/2026","deadline":"03/06/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":57,"pos_visit":57,"pos_done":56,"initial_date":"25/05/2026","deadline":"18/06/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":1,"pos_visit":1,"pos_done":1,"initial_date":"25/05/2026","deadline":"05/06/2026","new_deadline":null},{"material":"VIBRIN","ps":"SECONDARY","total_pos":27,"pos_visit":23,"pos_done":23,"initial_date":"01/06/2026","deadline":"18/06/2026","new_deadline":null},{"material":"VIBRIN","ps":"SECONDARY","total_pos":1,"pos_visit":1,"pos_done":1,"initial_date":"04/06/2026","deadline":"21/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":27,"pos_visit":10,"pos_done":10,"initial_date":"08/06/2026","deadline":"25/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":1,"pos_visit":0,"pos_done":0,"initial_date":"11/06/2026","deadline":"28/06/2026","new_deadline":null},{"material":"CENEFAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":10,"pos_visit":10,"pos_done":7,"initial_date":"25/05/2026","deadline":"02/06/2026","new_deadline":null},{"material":"CENEFAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":1,"pos_visit":0,"pos_done":0,"initial_date":"05/06/2026","deadline":"08/06/2026","new_deadline":null},{"material":"MAMPARAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":25,"pos_visit":25,"pos_done":21,"initial_date":"25/05/2026","deadline":"03/06/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":26,"pos_visit":26,"pos_done":25,"initial_date":"25/05/2026","deadline":"18/06/2026","new_deadline":null},{"material":"HEADER","ps":"SECONDARY","total_pos":83,"pos_visit":64,"pos_done":64,"initial_date":"01/06/2026","deadline":"18/06/2026","new_deadline":null},{"material":"HEADER","ps":"SECONDARY","total_pos":8,"pos_visit":3,"pos_done":3,"initial_date":"04/06/2026","deadline":"21/06/2026","new_deadline":null},{"material":"HEADER","ps":"SECONDARY","total_pos":3,"pos_visit":3,"pos_done":3,"initial_date":"04/06/2026","deadline":"21/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":83,"pos_visit":41,"pos_done":41,"initial_date":"08/06/2026","deadline":"25/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":8,"pos_visit":0,"pos_done":0,"initial_date":"11/06/2026","deadline":"28/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":3,"pos_visit":0,"pos_done":0,"initial_date":"11/06/2026","deadline":"28/06/2026","new_deadline":null},{"material":"MAMPARAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":13,"pos_visit":7,"pos_done":7,"initial_date":"25/05/2026","deadline":"03/06/2026","new_deadline":null},{"material":"STICKERS DE FRÍO","ps":"SPECIAL IMPLEMENTATIONS","total_pos":83,"pos_visit":83,"pos_done":80,"initial_date":"25/05/2026","deadline":"03/06/2026","new_deadline":null},{"material":"STICKERS DE FRÍO","ps":"SPECIAL IMPLEMENTATIONS","total_pos":11,"pos_visit":3,"pos_done":3,"initial_date":"05/06/2026","deadline":"08/06/2026","new_deadline":null},{"material":"PAREDES","ps":"SPECIAL IMPLEMENTATIONS","total_pos":2,"pos_visit":2,"pos_done":1,"initial_date":"05/06/2026","deadline":"08/06/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":49,"pos_visit":49,"pos_done":49,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"HEADER","ps":"SECONDARY","total_pos":49,"pos_visit":43,"pos_done":43,"initial_date":"01/06/2026","deadline":"18/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":49,"pos_visit":23,"pos_done":23,"initial_date":"08/06/2026","deadline":"25/06/2026","new_deadline":null},{"material":"CENEFAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":14,"pos_visit":14,"pos_done":14,"initial_date":"25/05/2026","deadline":"03/06/2026","new_deadline":null},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":8,"pos_visit":6,"pos_done":6,"initial_date":"01/06/2026","deadline":"18/06/2026","new_deadline":null},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":2,"pos_visit":2,"pos_done":2,"initial_date":"04/06/2026","deadline":"21/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":8,"pos_visit":6,"pos_done":6,"initial_date":"08/06/2026","deadline":"25/06/2026","new_deadline":null},{"material":"FLYER B2B","ps":"SECONDARY","total_pos":2,"pos_visit":0,"pos_done":0,"initial_date":"11/06/2026","deadline":"28/06/2026","new_deadline":null},{"material":"MAMPARAS","ps":"SPECIAL IMPLEMENTATIONS","total_pos":2,"pos_visit":2,"pos_done":2,"initial_date":"26/05/2026","deadline":"26/05/2026","new_deadline":null},{"material":"STICKERS DE FRÍO","ps":"SPECIAL IMPLEMENTATIONS","total_pos":8,"pos_visit":8,"pos_done":8,"initial_date":"25/05/2026","deadline":"25/05/2026","new_deadline":null},{"material":"STICKERS DE FRÍO","ps":"SPECIAL IMPLEMENTATIONS","total_pos":2,"pos_visit":2,"pos_done":2,"initial_date":"05/06/2026","deadline":"08/06/2026","new_deadline":null}],"VELO 8MG":[{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":6,"pos_visit":6,"pos_done":6,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":6,"pos_visit":6,"pos_done":6,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"DIPTICO","ps":"B2B","total_pos":7,"pos_visit":7,"pos_done":7,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":7,"pos_visit":7,"pos_done":7,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":19,"pos_visit":19,"pos_done":19,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":19,"pos_visit":19,"pos_done":19,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":189,"pos_visit":189,"pos_done":189,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":189,"pos_visit":189,"pos_done":189,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":3,"pos_visit":3,"pos_done":3,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":3,"pos_visit":3,"pos_done":3,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"DIPTICO","ps":"B2B","total_pos":68,"pos_visit":68,"pos_done":68,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":68,"pos_visit":68,"pos_done":68,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"PLACA FACING","ps":"PRIMARY","total_pos":33,"pos_visit":33,"pos_done":33,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA NICHO","ps":"PRIMARY","total_pos":6,"pos_visit":6,"pos_done":6,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"REEL VELO 8MG","ps":"PRIMARY","total_pos":19,"pos_visit":19,"pos_done":19,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FLAP VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":39,"pos_visit":39,"pos_done":39,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":39,"pos_visit":39,"pos_done":39,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":39,"pos_visit":39,"pos_done":39,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA FACING","ps":"PRIMARY","total_pos":99,"pos_visit":99,"pos_done":97,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PLACA NICHO","ps":"PRIMARY","total_pos":27,"pos_visit":27,"pos_done":26,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"REEL VELO 8MG","ps":"PRIMARY","total_pos":55,"pos_visit":55,"pos_done":54,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"FLAP VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":112,"pos_visit":112,"pos_done":108,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":112,"pos_visit":112,"pos_done":108,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":112,"pos_visit":112,"pos_done":108,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"DIPTICO","ps":"B2B","total_pos":42,"pos_visit":42,"pos_done":42,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":42,"pos_visit":42,"pos_done":42,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"PLACA FACING","ps":"PRIMARY","total_pos":4,"pos_visit":4,"pos_done":4,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"REEL VELO 8MG","ps":"PRIMARY","total_pos":2,"pos_visit":2,"pos_done":2,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":4,"pos_visit":4,"pos_done":4,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":4,"pos_visit":4,"pos_done":4,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA FACING","ps":"PRIMARY","total_pos":32,"pos_visit":32,"pos_done":31,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PLACA NICHO","ps":"PRIMARY","total_pos":2,"pos_visit":2,"pos_done":2,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"REEL VELO 8MG","ps":"PRIMARY","total_pos":34,"pos_visit":34,"pos_done":33,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":40,"pos_visit":40,"pos_done":40,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":40,"pos_visit":40,"pos_done":40,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"DIPTICO","ps":"B2B","total_pos":24,"pos_visit":24,"pos_done":24,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"PLACAS HONEYCOMBS","ps":"SECONDARY","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"19/05/2026","deadline":"20/05/2026","new_deadline":null},{"material":"MENUBOARD","ps":"B2B","total_pos":24,"pos_visit":24,"pos_done":24,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":5,"pos_visit":5,"pos_done":5,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":5,"pos_visit":5,"pos_done":5,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FRANJA VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":346,"pos_visit":346,"pos_done":344,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PARED VELO - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":346,"pos_visit":346,"pos_done":344,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PLACA FACING","ps":"PRIMARY","total_pos":34,"pos_visit":34,"pos_done":32,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"PLACA NICHO","ps":"PRIMARY","total_pos":27,"pos_visit":27,"pos_done":26,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"REEL VELO 8MG","ps":"PRIMARY","total_pos":13,"pos_visit":13,"pos_done":12,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"DIPTICO","ps":"B2B","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"23/03/2026","deadline":"09/04/2026","new_deadline":"26/04/2026"}],"VUSE 3K - New legal":[{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"24/03/2026","deadline":"14/04/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":5,"pos_visit":5,"pos_done":5,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":9,"pos_visit":9,"pos_done":9,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"STICKER VUSE - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":112,"pos_visit":112,"pos_done":106,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"STICKER VUSE - D. MULTICATEGORÍA","ps":"SECONDARY","total_pos":39,"pos_visit":39,"pos_done":39,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":468,"pos_visit":468,"pos_done":460,"initial_date":"24/03/2026","deadline":"14/04/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":66,"pos_visit":66,"pos_done":65,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":37,"pos_visit":37,"pos_done":37,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null},{"material":"FRANJA VUSE - D. VELO/VUSE","ps":"SECONDARY","total_pos":346,"pos_visit":346,"pos_done":339,"initial_date":"06/04/2026","deadline":"27/04/2026","new_deadline":null},{"material":"FRANJA VUSE - D. VUSE/VUSE","ps":"SECONDARY","total_pos":214,"pos_visit":214,"pos_done":212,"initial_date":"20/04/2026","deadline":"30/04/2026","new_deadline":null},{"material":"FRANJA VUSE - D. VELO/VUSE","ps":"SECONDARY","total_pos":5,"pos_visit":5,"pos_done":5,"initial_date":"20/04/2026","deadline":"05/05/2026","new_deadline":null}],"VELO BODEGAS":[{"material":"VIBRIN","ps":"SECONDARY","total_pos":16,"pos_visit":16,"pos_done":11,"initial_date":"01/06/2026","deadline":"05/06/2026","new_deadline":null},{"material":"JALAVISTA","ps":"SECONDARY","total_pos":16,"pos_visit":16,"pos_done":11,"initial_date":"01/06/2026","deadline":"05/06/2026","new_deadline":null},{"material":"TABLE TENT","ps":"SECONDARY","total_pos":16,"pos_visit":16,"pos_done":2,"initial_date":"01/06/2026","deadline":"05/06/2026","new_deadline":null},{"material":"ACRÍLICO VELO","ps":"PRIMARY","total_pos":16,"pos_visit":16,"pos_done":14,"initial_date":"01/06/2026","deadline":"05/06/2026","new_deadline":null},{"material":"PLACA DE CIGARRERA","ps":"PRIMARY","total_pos":167,"pos_visit":149,"pos_done":106,"initial_date":"25/05/2026","deadline":"05/06/2026","new_deadline":null}],"CROSS":[{"material":"TABLE TENT","ps":"SECONDARY","total_pos":27,"pos_visit":27,"pos_done":27,"initial_date":"15/04/2026","deadline":"02/05/2026","new_deadline":null},{"material":"TABLE TENT","ps":"SECONDARY","total_pos":3,"pos_visit":3,"pos_done":3,"initial_date":"20/04/2026","deadline":"02/05/2026","new_deadline":null},{"material":"TABLE TENT","ps":"SECONDARY","total_pos":1,"pos_visit":1,"pos_done":1,"initial_date":"20/04/2026","deadline":"02/05/2026","new_deadline":null},{"material":"VIBRIN","ps":"SECONDARY","total_pos":62,"pos_visit":62,"pos_done":62,"initial_date":"15/04/2026","deadline":"02/05/2026","new_deadline":null},{"material":"VIBRIN","ps":"SECONDARY","total_pos":7,"pos_visit":7,"pos_done":7,"initial_date":"20/04/2026","deadline":"02/05/2026","new_deadline":null},{"material":"TABLE TENT","ps":"SECONDARY","total_pos":246,"pos_visit":246,"pos_done":246,"initial_date":"15/04/2026","deadline":"02/05/2026","new_deadline":null}],"VUSE":[{"material":"ESQUINERO","ps":"SECONDARY","total_pos":14,"pos_visit":14,"pos_done":14,"initial_date":"18/02/2026","deadline":"07/03/2026","new_deadline":"24/03/2026"},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":10,"pos_visit":10,"pos_done":10,"initial_date":"18/02/2026","deadline":"07/03/2026","new_deadline":"24/03/2026"},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":1,"pos_visit":1,"pos_done":1,"initial_date":"18/02/2026","deadline":"07/03/2026","new_deadline":"24/03/2026"},{"material":"HEADER","ps":"SECONDARY","total_pos":189,"pos_visit":189,"pos_done":189,"initial_date":"06/03/2026","deadline":"20/03/2026","new_deadline":null},{"material":"HEADER","ps":"SECONDARY","total_pos":20,"pos_visit":20,"pos_done":20,"initial_date":"11/03/2026","deadline":"20/03/2026","new_deadline":null},{"material":"HEADER","ps":"SECONDARY","total_pos":3,"pos_visit":3,"pos_done":3,"initial_date":"11/03/2026","deadline":"19/03/2026","new_deadline":null},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":107,"pos_visit":107,"pos_done":105,"initial_date":"18/02/2026","deadline":"07/03/2026","new_deadline":"24/03/2026"},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":39,"pos_visit":39,"pos_done":38,"initial_date":"18/02/2026","deadline":"07/03/2026","new_deadline":"24/03/2026"},{"material":"ESQUINERO","ps":"SECONDARY","total_pos":8,"pos_visit":8,"pos_done":5,"initial_date":"18/02/2026","deadline":"07/03/2026","new_deadline":"24/03/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":574,"pos_visit":574,"pos_done":574,"initial_date":"22/01/2026","deadline":"09/02/2026","new_deadline":"30/03/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":70,"pos_visit":70,"pos_done":70,"initial_date":"22/01/2026","deadline":"09/02/2026","new_deadline":"30/03/2026"},{"material":"MENUBOARD","ps":"B2B","total_pos":40,"pos_visit":40,"pos_done":40,"initial_date":"22/01/2026","deadline":"24/01/2026","new_deadline":"11/02/2026"},{"material":"CENEFAS COUNTER","ps":"SECONDARY","total_pos":574,"pos_visit":574,"pos_done":561,"initial_date":"20/02/2026","deadline":"07/03/2026","new_deadline":"30/04/2026"},{"material":"CENEFAS COUNTER","ps":"SECONDARY","total_pos":70,"pos_visit":70,"pos_done":70,"initial_date":"20/02/2026","deadline":"07/03/2026","new_deadline":"16/03/2026"},{"material":"CENEFAS COUNTER","ps":"SECONDARY","total_pos":40,"pos_visit":40,"pos_done":40,"initial_date":"20/02/2026","deadline":"07/03/2026","new_deadline":"16/03/2026"},{"material":"CENEFAS COUNTER","ps":"SECONDARY","total_pos":49,"pos_visit":43,"pos_done":22,"initial_date":"02/06/2026","deadline":"19/06/2026","new_deadline":null},{"material":"CENEFAS COUNTER","ps":"SECONDARY","total_pos":18,"pos_visit":13,"pos_done":10,"initial_date":"05/06/2026","deadline":"22/06/2026","new_deadline":null},{"material":"CENEFAS COUNTER","ps":"SECONDARY","total_pos":3,"pos_visit":3,"pos_done":3,"initial_date":"05/06/2026","deadline":"22/06/2026","new_deadline":null}]};
+
+// ─── COLORS ──────────────────────────────────────────────────────────────────
+function getColors(name){
+  const n=name.toUpperCase();
+  if(n.includes('ECLIPSE')||n.includes('VIBRIN')) return{accent:'#e85d45',cardBg:'#fde8e4',datesBg:'#fcd6d0',textDark:'#c04a33'};
+  if(n.includes('MCLAREN'))                       return{accent:'#6b7280',cardBg:'#e9eaec',datesBg:'#d1d5db',textDark:'#4b5563'};
+  if(n.includes('VELO'))                           return{accent:'#3ab4e0',cardBg:'#daf0fb',datesBg:'#b8e3f5',textDark:'#2390b8'};
+  if(n.includes('VUSE'))                           return{accent:'#7c4fcc',cardBg:'#ede4fc',datesBg:'#d9c8f7',textDark:'#6235a8'};
+  return{accent:'#5b7fa6',cardBg:'#e4eaf3',datesBg:'#ccd5e3',textDark:'#3d5e80'};
+}
+
+// ─── CATEGORY ─────────────────────────────────────────────────────────────────
+const B2B_KW=['B2B','FLYER B2B','HOJA CATÁLOGO','ABANICO','DIPTICO','DÍPTICO','MENUBOARD'];
+function getCat(row){
+  const m=row.material.toUpperCase(), ps=(row.ps||'').toUpperCase().trim();
+  if(B2B_KW.some(k=>m.includes(k))) return'B2B Material';
+  if(ps==='PRIMARY') return'Primary POP';
+  if(ps.startsWith('SPECIAL')) return'Special Implementations';
+  return'Secondary POP';
+}
+
+// ─── AGGREGATE ────────────────────────────────────────────────────────────────
+const CAT_ORDER=['B2B Material','Primary POP','Secondary POP','Special Implementations'];
+function aggregate(rows){
+  const m={};
+  for(const r of rows){
+    const c=getCat(r);
+    if(!m[c]) m[c]={total_pos:0,pos_visit:0,pos_done:0,mats:new Set()};
+    m[c].total_pos+=r.total_pos; m[c].pos_visit+=r.pos_visit; m[c].pos_done+=r.pos_done;
+    m[c].mats.add(r.material);
+  }
+  return CAT_ORDER.filter(k=>m[k]).map(k=>({cat:k,...m[k],mats:[...m[k].mats]}));
+}
+
+// ─── DATES ────────────────────────────────────────────────────────────────────
+function parseDMY(s){
+  if(!s) return null;
+  const[d,mo,y]=s.split('/');
+  return(d&&mo&&y)?new Date(+y,+mo-1,+d):null;
+}
+function fmtDMY(d){ return d?`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`:'—'; }
+function getDates(rows){
+  let minI=null,maxD=null;
+  for(const r of rows){
+    const d1=parseDMY(r.initial_date),d2=parseDMY(r.deadline),d3=parseDMY(r.new_deadline);
+    if(d1&&(!minI||d1<minI)) minI=d1;
+    if(d2&&(!maxD||d2>maxD)) maxD=d2;
+    if(d3&&(!maxD||d3>maxD)) maxD=d3;
+  }
+  return{kickoff:fmtDMY(minI),projected:fmtDMY(maxD)};
+}
+
+// ─── BUILD HTML ───────────────────────────────────────────────────────────────
+let cIdx=0;
+const CHARTS=[];
+
+function donutCard(catData,view,colors){
+  const ref=view==='prog'?catData.total_pos:catData.pos_visit;
+  const done=view==='prog'?catData.pos_visit:catData.pos_done;
+  const pending=Math.max(0,ref-done);
+  const pct=ref>0?Math.round(done/ref*100):0;
+  const id='ch'+(++cIdx);
+  const mchips=catData.mats.map(m=>`<span class="mat-chip">${m}</span>`).join('');
+  // Store chart data for deferred init
+  CHARTS.push({id,pending,done});
+  return`<div class="pop-card" style="background:${colors.accent}">
+    <div class="card-title">${catData.cat}<br><span style="font-weight:600;font-size:10px;opacity:.85">${ref.toLocaleString()} POS</span></div>
+    <div class="donut-wrap"><canvas id="${id}" width="100" height="100"></canvas><div class="donut-pct">${pct}%</div></div>
+    <div class="card-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(255,255,255,.25)"></span>Pending</span>
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(255,255,255,.92)"></span>Completed</span>
+    </div>
+    <div class="materials-list">${mchips}</div>
+  </div>`;
+}
+
+function datesCard(rows,colors){
+  const{kickoff,projected}=getDates(rows);
+  return`<div class="dates-card" style="background:${colors.cardBg}">
+    <div class="dates-title" style="color:${colors.textDark}">Campaign Dates</div>
+    <div class="date-item" style="background:${colors.datesBg}">
+      <div class="date-label" style="color:${colors.textDark}">Kick off</div>
+      <div class="date-value" style="color:${colors.accent}">${kickoff}</div>
+    </div>
+    <div class="date-item" style="background:${colors.datesBg}">
+      <div class="date-label" style="color:${colors.textDark}">Projected end</div>
+      <div class="date-value" style="color:${colors.accent}">${projected}</div>
+    </div>
+  </div>`;
+}
+
+function buildCampaign(name,rows,idx){
+  const colors=getColors(name);
+  const cats=aggregate(rows);
+  const progH=cats.map(c=>donutCard(c,'prog',colors)).join('')+datesCard(rows,colors);
+  const efecH=cats.map(c=>donutCard(c,'efec',colors)).join('')+datesCard(rows,colors);
+  return`<div class="campaign-block">
+    <div class="campaign-title">${name}</div>
+    <div class="tab-row">
+      <button id="t1_${idx}" class="tab-btn" onclick="sw(${idx},'prog')" style="background:${colors.accent};color:white">Programación de visitas</button>
+      <button id="t2_${idx}" class="tab-btn" onclick="sw(${idx},'efec')" style="background:transparent;color:${colors.accent}">Efectividad de visitas</button>
+    </div>
+    <div id="w1_${idx}" class="cards-wrap active" style="background:${colors.cardBg}"><div class="cards-row">${progH}</div></div>
+    <div id="w2_${idx}" class="cards-wrap" style="background:${colors.cardBg}"><div class="cards-row">${efecH}</div></div>
+  </div>`;
+}
+
+const NAMES=Object.keys(RAW);
+function sw(idx,view){
+  const name=NAMES[idx], col=getColors(name);
+  const[t1,t2,w1,w2]=['t1_','t2_','w1_','w2_'].map(p=>document.getElementById(p+idx));
+  if(view==='prog'){
+    t1.style.cssText=`background:${col.accent};color:white`; t2.style.cssText=`background:transparent;color:${col.accent}`;
+    w1.classList.add('active'); w2.classList.remove('active');
+  } else {
+    t2.style.cssText=`background:${col.accent};color:white`; t1.style.cssText=`background:transparent;color:${col.accent}`;
+    w2.classList.add('active'); w1.classList.remove('active');
+  }
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  const c=document.getElementById('main');
+  NAMES.forEach((n,i)=>{ c.innerHTML+=buildCampaign(n,RAW[n],i); });
+  // Init charts after DOM is ready
+  requestAnimationFrame(()=>{
+    CHARTS.forEach(({id,pending,done})=>{
+      const el=document.getElementById(id);
+      if(!el) return;
+      new Chart(el.getContext('2d'),{
+        type:'doughnut',
+        data:{datasets:[{data:[pending,done],backgroundColor:['rgba(255,255,255,0.25)','rgba(255,255,255,0.92)'],borderWidth:0}]},
+        options:{responsive:false,cutout:'72%',plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:500}}
+      });
+    });
+  });
+});
+</script>
+<div id="main"></div>
+</body>
+</html>
